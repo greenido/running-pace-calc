@@ -8,6 +8,8 @@ import {
   paceFromTime,
   timeFromPace,
   splits,
+  convertPace,
+  toSliderParts,
 } from '../public/js/pace.js';
 
 test('parseClock reads h:mm:ss, m:ss and bare seconds', () => {
@@ -129,4 +131,40 @@ test('splits reject a nonsensical split bias', () => {
   const pace = paceFromTime(parseClock('3:30:00'), 42.2);
   assert.deepEqual(splits(pace, 42.2, { negativeSplit: 1 }), []);
   assert.deepEqual(splits(pace, 42.2, { negativeSplit: NaN }), []);
+});
+
+// Regression: switching unit in pace mode used to keep the slider numbers, so
+// 8:00/mi silently became 8:00/km and a 3:30 marathon turned into 5:37.
+test('convertPace keeps the speed when the unit changes', () => {
+  assert.equal(formatPace(convertPace(480, 'mi', 'km')), '4:58');
+  assert.equal(formatPace(convertPace(300, 'km', 'mi')), '8:03');
+  assert.equal(convertPace(480, 'km', 'km'), 480);
+  // A round trip lands back where it started.
+  assert.ok(Math.abs(convertPace(convertPace(481, 'mi', 'km'), 'km', 'mi') - 481) < 1e-9);
+});
+
+test('convertPace refuses junk', () => {
+  assert.equal(convertPace(NaN, 'mi', 'km'), null);
+  assert.equal(convertPace(480, 'mi', 'furlong'), null);
+});
+
+// Regression: the hours slider stopped at 24 and clamped without a word, so a
+// 25h 100-miler read 24:59:00.
+test('toSliderParts handles times past 24 hours', () => {
+  assert.deepEqual(toSliderParts(25 * 3600, 72), { hours: 25, minutes: 0, seconds: 0, clamped: false });
+  assert.deepEqual(toSliderParts(parseClock('71:59:59'), 72), {
+    hours: 71, minutes: 59, seconds: 59, clamped: false,
+  });
+});
+
+test('toSliderParts flags a time past the ceiling instead of hiding it', () => {
+  assert.deepEqual(toSliderParts(80 * 3600, 72), { hours: 72, minutes: 59, seconds: 59, clamped: true });
+  // A pace has no hours slider, so 60:00 per unit is already too much.
+  assert.equal(toSliderParts(3600, 0).clamped, true);
+  assert.equal(toSliderParts(3599, 0).clamped, false);
+});
+
+test('toSliderParts rounds before splitting, so 59.6s is never 0:60', () => {
+  assert.deepEqual(toSliderParts(479.6, 0), { hours: 0, minutes: 8, seconds: 0, clamped: false });
+  assert.equal(toSliderParts(-1, 72), null);
 });

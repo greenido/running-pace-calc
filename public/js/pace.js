@@ -106,6 +106,40 @@ function splitSchedule(secondsPerUnit, distance, negativeSplit) {
     covered <= half ? firstPace * covered : firstPace * half + secondPace * (covered - half);
 }
 
+export const KM_PER_MILE = 1.609344;
+
+//
+// Same speed, other unit: 8:00/mi -> 4:58/km. A pace is time per unit, so a
+// longer unit means a bigger number.
+//
+export function convertPace(secondsPerUnit, from, to) {
+  if (!isUsable(secondsPerUnit)) return null;
+  if (from === to) return secondsPerUnit;
+  if (from === 'mi' && to === 'km') return secondsPerUnit / KM_PER_MILE;
+  if (from === 'km' && to === 'mi') return secondsPerUnit * KM_PER_MILE;
+  return null;
+}
+
+//
+// Splits a duration into the hour/minute/second sliders. Rounds to the whole
+// second first, so 59.6s becomes 1:00 rather than 0:60. Anything past
+// maxHours is pinned to the top of the range and flagged, so the page can say
+// so instead of showing a number that is quietly wrong.
+//
+export function toSliderParts(totalSeconds, maxHours) {
+  if (!isUsable(totalSeconds)) return null;
+  const total = Math.round(totalSeconds);
+  if (total > maxHours * 3600 + 59 * 60 + 59) {
+    return { hours: maxHours, minutes: 59, seconds: 59, clamped: true };
+  }
+  return {
+    hours: Math.floor(total / 3600),
+    minutes: Math.floor((total % 3600) / 60),
+    seconds: total % 60,
+    clamped: false,
+  };
+}
+
 function isUsable(n) {
   return typeof n === 'number' && Number.isFinite(n) && n >= 0;
 }
