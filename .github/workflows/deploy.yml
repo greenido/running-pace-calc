@@ -10,10 +10,6 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -24,13 +20,13 @@ jobs:
           node-version: 26
       - run: npm test
 
-  deploy:
+  # Upload and deploy are separate jobs, as in GitHub's own Pages workflow.
+  # In one job, deploy-pages asked for the artifact half a second after the
+  # upload finalized and was told it didn't exist (run 48689205643).
+  build:
     # A red suite must not reach production.
     needs: test
     if: github.event_name == 'push'
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -38,5 +34,19 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public
+
+  deploy:
+    needs: build
+    # Only deploys queue up, and a running one is allowed to finish. As a
+    # workflow-wide group with cancel-in-progress, any pull request's test run
+    # cancelled whatever else was running, a production deploy included.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
