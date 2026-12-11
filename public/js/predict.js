@@ -36,12 +36,19 @@ export function riegel(timeSeconds, fromMeters, toMeters, exponent = 1.06) {
   return timeSeconds * (toMeters / fromMeters) ** exponent;
 }
 
+//
+// Past four times the distance actually raced, Riegel is guessing: a 10K says
+// little about running 100 miles. Those rows are flagged as a stretch.
+//
+export const STRETCH_RATIO = 4;
+
 export function predictAll(timeSeconds, fromMeters, exponent = 1.06) {
   if (!positive(timeSeconds) || !positive(fromMeters)) return [];
   return RACE_DISTANCES.map((race) => ({
     ...race,
     seconds: riegel(timeSeconds, fromMeters, race.meters, exponent),
     isSource: Math.abs(race.meters - fromMeters) < 1,
+    isStretch: race.meters / fromMeters > STRETCH_RATIO,
   }));
 }
 
