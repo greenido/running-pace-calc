@@ -63,12 +63,16 @@ export function timeFromPace(secondsPerUnit, distance) {
 // (a marathon ends on 42.2, so the last row is the 0.2).
 //
 // `negativeSplit` is the fraction faster the second half is run — 0.02 means
-// the back half is 2% quicker than the front. The finish time is held fixed,
-// so the first half slows to pay for it. Zero gives even pace.
+// the back half is 2% quicker than the front. A negative value is a fade: -0.05
+// means the back half is 5% slower. The finish time is held fixed either way,
+// and zero gives even pace.
+//
+// The pace changes a little every mile rather than jumping at halfway, which
+// is how a well-run negative split (or an honest fade) actually looks.
 //
 export function splits(secondsPerUnit, distance, { negativeSplit = 0 } = {}) {
   if (!isUsable(secondsPerUnit) || !isUsable(distance) || distance <= 0) return [];
-  if (!Number.isFinite(negativeSplit) || negativeSplit <= -1 || negativeSplit >= 1) return [];
+  if (!Number.isFinite(negativeSplit) || Math.abs(negativeSplit) > MAX_SPLIT_BIAS) return [];
 
   const elapsedAt = splitSchedule(secondsPerUnit, distance, negativeSplit);
 
@@ -92,21 +96,37 @@ export function splits(secondsPerUnit, distance, { negativeSplit = 0 } = {}) {
   return rows;
 }
 
+// Past this the linear model would need a negative pace at one end.
+const MAX_SPLIT_BIAS = 0.5;
+
 //
-// Solving total = firstPace*(D/2) + secondPace*(D/2) with
-// secondPace = firstPace*(1 - negativeSplit) gives the front-half pace.
+// Pace runs in a straight line, p(x) = P + k(x - D/2), so it averages P and the
+// finish time is unchanged. Requiring the back half's average to be
+// (1 - negativeSplit) times the front half's gives
+//   k = -4·P·negativeSplit / ((2 - negativeSplit)·D)
+// and integrating p gives the elapsed time at any distance.
 //
 function splitSchedule(secondsPerUnit, distance, negativeSplit) {
-  const total = secondsPerUnit * distance;
-  const half = distance / 2;
-  const firstPace = (2 * total) / (distance * (2 - negativeSplit));
-  const secondPace = firstPace * (1 - negativeSplit);
-
-  return (covered) =>
-    covered <= half ? firstPace * covered : firstPace * half + secondPace * (covered - half);
+  const slope = (-4 * secondsPerUnit * negativeSplit) / ((2 - negativeSplit) * distance);
+  return (covered) => secondsPerUnit * covered + (slope / 2) * (covered * covered - distance * covered);
 }
 
 export const KM_PER_MILE = 1.609344;
+
+//
+// The preset whose distance is nearest, within `tolerance`. Links shared
+// before the presets used exact distances carry d=26.2, and should still land
+// on the marathon (now 26.2188) rather than a custom 26.2.
+//
+export function matchPreset(distance, presets, tolerance = 0.1) {
+  if (!isUsable(distance)) return null;
+  let best = null;
+  for (const preset of presets) {
+    const gap = Math.abs(preset - distance);
+    if (gap <= tolerance && (best === null || gap < Math.abs(best - distance))) best = preset;
+  }
+  return best;
+}
 
 //
 // Same speed, other unit: 8:00/mi -> 4:58/km. A pace is time per unit, so a
