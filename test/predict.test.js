@@ -49,6 +49,18 @@ test('predictAll covers every distance and flags the source', () => {
   assert.deepEqual(times, [...times].sort((a, b) => a - b));
 });
 
+test('predictAll flags predictions more than 4x the raced distance', () => {
+  const stretch = predictAll(parseClock('45:00'), meters('10k'))
+    .filter((r) => r.isStretch)
+    .map((r) => r.id);
+  // 10K x 4 = 40K, so the marathon and everything past it is a guess.
+  assert.deepEqual(stretch, ['marathon', '50k', '50mi', '100k', '100mi']);
+
+  // From a half: 50 miles is 3.8x (fine), 100K is 4.7x (a stretch).
+  const fromHalf = predictAll(parseClock('1:45:00'), meters('half'));
+  assert.deepEqual(fromHalf.filter((r) => r.isStretch).map((r) => r.id), ['100k', '100mi']);
+});
+
 // Daniels' published VDOT table gives 45:16 for a 10K at VDOT 45, 19:57 for
 // a 5K at VDOT 50, and a marathon just under 2:56 at VDOT 55.
 test('vdot matches the published tables within a point', () => {

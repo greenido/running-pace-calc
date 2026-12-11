@@ -70,6 +70,32 @@ const STRINGS = {
     'splits.elapsed': 'Elapsed',
     'splits.pace': 'Pace',
     'splits.finish': '{mark} {unit} (finish)',
+    'splits.fade': 'Fade — back half {percent}% slower',
+    'splits.fuel': 'Fuel',
+
+    'entry.time': 'Goal time (h:mm:ss)',
+    'entry.pace': 'Goal pace (m:ss per {unit})',
+    'entry.error': 'Try something like 3:30:00 or 8:01.',
+
+    'fuel.legend': 'Fuelling',
+    'fuel.carbs': 'Carbs per hour (g)',
+    'fuel.gel': 'Carbs per gel (g)',
+    'fuel.plan': '{count} gels, one every {every} min. Take another with water 5–15 min before the start.',
+    'fuel.none': 'Under an hour, water is enough — no gels needed.',
+    'fuel.one': 'Gel',
+    'fuel.many': '{count} gels',
+
+    'cond.summary': 'Race-day conditions',
+    'cond.hint':
+      'Rules of thumb: about 2% slower per 5°C (9°F) above 15°C (59°F), and on road grades each metre climbed costs about 3.3 m of flat running while each metre descended gives back about 1.8 m.',
+    'cond.tempC': 'Temperature (°C)',
+    'cond.tempF': 'Temperature (°F)',
+    'cond.gainM': 'Total climb (m)',
+    'cond.gainFt': 'Total climb (ft)',
+    'cond.lossM': 'Total descent (m)',
+    'cond.lossFt': 'Total descent (ft)',
+    'cond.empty': 'Enter the forecast temperature or the course climbing to see what to expect.',
+    'cond.result': 'Expect about {time} ({delta}), averaging {pace}.',
 
     'predict.legend': 'A race you have actually run',
     'predict.distance': 'Distance',
@@ -78,11 +104,12 @@ const STRINGS = {
     'predict.error': "That time doesn't look right — try something like 45:00 or 3:30:00.",
     'predict.heading': 'What else could you run?',
     'predict.hint':
-      "Riegel's formula, scaled from your result. It gets optimistic the further it reaches — a marathon predicted off a 5K assumes endurance the 5K never tested.",
+      "Riegel's formula, scaled from your result. It gets optimistic the further it reaches — a marathon predicted off a 5K assumes endurance the 5K never tested. Anything over 4× your distance is marked as a stretch.",
     'predict.colDistance': 'Distance',
     'predict.colPredicted': 'Predicted',
     'predict.colPace': 'Pace',
     'predict.yourRace': '{label} (your race)',
+    'predict.stretch': '{label} (a stretch)',
 
     'train.heading': 'Training Paces',
     'train.hint':
@@ -102,7 +129,7 @@ const STRINGS = {
     'footer.projects': "Ido's Projects",
     'footer.updated': 'Updated: August 2026',
     'footer.talks': "Ido's Talks",
-    'footer.foodUpdated': 'Updated: Aug 2019',
+    'footer.foodUpdated': 'Updated: Dec 2026',
   },
 
   he: {
@@ -166,6 +193,32 @@ const STRINGS = {
     'splits.elapsed': 'זמן מצטבר',
     'splits.pace': 'קצב',
     'splits.finish': '{mark} {unit} (סיום)',
+    'splits.fade': 'דעיכה — החצי השני איטי ב-{percent}%',
+    'splits.fuel': 'תזונה',
+
+    'entry.time': 'זמן יעד (ש:דד:שש)',
+    'entry.pace': 'קצב יעד (ד:שש ל{unit})',
+    'entry.error': 'נסו משהו כמו 3:30:00 או 8:01.',
+
+    'fuel.legend': 'תזונה במהלך המרוץ',
+    'fuel.carbs': 'פחמימות לשעה (גרם)',
+    'fuel.gel': 'פחמימות בג׳ל (גרם)',
+    'fuel.plan': '{count} ג׳לים, אחד כל {every} דקות. קחו עוד אחד עם מים 5–15 דקות לפני הזינוק.',
+    'fuel.none': 'פחות משעה — מספיקים מים, אין צורך בג׳לים.',
+    'fuel.one': 'ג׳ל',
+    'fuel.many': '{count} ג׳לים',
+
+    'cond.summary': 'תנאי יום המרוץ',
+    'cond.hint':
+      'כללי אצבע: כ-2% איטי יותר לכל 5°C (‏9°F) מעל 15°C (‏59°F), ובשיפועי כביש כל מטר עלייה עולה כמו כ-3.3 מ׳ ריצה במישור, וכל מטר ירידה מחזיר כ-1.8 מ׳.',
+    'cond.tempC': 'טמפרטורה (°C)',
+    'cond.tempF': 'טמפרטורה (°F)',
+    'cond.gainM': 'סך עלייה (מ׳)',
+    'cond.gainFt': 'סך עלייה (רגל)',
+    'cond.lossM': 'סך ירידה (מ׳)',
+    'cond.lossFt': 'סך ירידה (רגל)',
+    'cond.empty': 'הזינו את הטמפרטורה הצפויה או את העליות במסלול כדי לראות למה לצפות.',
+    'cond.result': 'צפו לזמן של כ-{time} ({delta}), בקצב ממוצע של {pace}.',
 
     'predict.legend': 'מרוץ שכבר רצתם',
     'predict.distance': 'מרחק',
@@ -174,11 +227,12 @@ const STRINGS = {
     'predict.error': 'הזמן לא נראה תקין — נסו משהו כמו 45:00 או 3:30:00.',
     'predict.heading': 'מה עוד אפשר לרוץ?',
     'predict.hint':
-      'נוסחת ריגל, מותאמת לתוצאה שלכם. ככל שהמרחק רחוק יותר היא נעשית אופטימית — מרתון שחושב מתוך 5K מניח סיבולת שה-5K מעולם לא בדק.',
+      'נוסחת ריגל, מותאמת לתוצאה שלכם. ככל שהמרחק רחוק יותר היא נעשית אופטימית — מרתון שחושב מתוך 5K מניח סיבולת שה-5K מעולם לא בדק. מרחק של יותר מפי 4 מהמרוץ שלכם מסומן כהערכה גסה.',
     'predict.colDistance': 'מרחק',
     'predict.colPredicted': 'תחזית',
     'predict.colPace': 'קצב',
     'predict.yourRace': '{label} (המרוץ שלכם)',
+    'predict.stretch': '{label} (הערכה גסה)',
 
     'train.heading': 'קצבי אימון',
     'train.hint':
@@ -198,7 +252,7 @@ const STRINGS = {
     'footer.projects': 'הפרויקטים של עידו',
     'footer.updated': 'עודכן: אוגוסט 2026',
     'footer.talks': 'ההרצאות של עידו',
-    'footer.foodUpdated': 'עודכן: אוגוסט 2019',
+    'footer.foodUpdated': 'עודכן: דצמבר 2026',
   },
 };
 

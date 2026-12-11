@@ -10,6 +10,7 @@ import {
   splits,
   convertPace,
   toSliderParts,
+  matchPreset,
 } from '../public/js/pace.js';
 
 test('parseClock reads h:mm:ss, m:ss and bare seconds', () => {
@@ -94,8 +95,45 @@ test('a negative split shows a slower front half and a faster back half', () => 
   const rows = splits(pace, 42.2, { negativeSplit: 0.04 });
   assert.ok(rows[0].pace > pace, 'first km slower than average');
   assert.ok(rows.at(-2).pace < pace, 'last whole km faster than average');
-  // Back-half pace is exactly 4% under front-half pace.
-  assert.ok(Math.abs(rows.at(-2).pace / rows[0].pace - 0.96) < 1e-9);
+});
+
+test('a negative split makes the back half exactly that much faster on average', () => {
+  // 42 km so halfway falls on a row.
+  const pace = paceFromTime(parseClock('3:30:00'), 42);
+  const rows = splits(pace, 42, { negativeSplit: 0.04 });
+  const front = rows[20].cumulative / 21;
+  const back = (rows.at(-1).cumulative - rows[20].cumulative) / 21;
+  assert.ok(Math.abs(back / front - 0.96) < 1e-9);
+});
+
+// The old model jumped from one pace to another at halfway.
+test('a split strategy changes pace a little every unit, with no jump', () => {
+  const pace = paceFromTime(parseClock('3:30:00'), 42);
+  const rows = splits(pace, 42, { negativeSplit: 0.04 });
+  const steps = rows.slice(1).map((row, i) => row.pace - rows[i].pace);
+  for (const step of steps) {
+    assert.ok(step < 0, 'every unit is quicker than the last');
+    assert.ok(Math.abs(step - steps[0]) < 1e-9, 'by the same amount');
+  }
+});
+
+test('a fade is a negative split run backwards', () => {
+  const pace = paceFromTime(parseClock('3:30:00'), 42);
+  const rows = splits(pace, 42, { negativeSplit: -0.05 });
+  assert.equal(formatClock(rows.at(-1).cumulative), '03:30:00');
+  assert.ok(rows[0].pace < pace && rows.at(-1).pace > pace);
+  const front = rows[20].cumulative / 21;
+  const back = (rows.at(-1).cumulative - rows[20].cumulative) / 21;
+  assert.ok(Math.abs(back / front - 1.05) < 1e-9);
+});
+
+test('matchPreset finds the nearest preset, old rounded links included', () => {
+  const presets = [3.10686, 6.21371, 26.2188, 62.1371, 100];
+  assert.equal(matchPreset(26.2, presets), 26.2188);
+  assert.equal(matchPreset(62.2, presets), 62.1371); // the old, mis-rounded 100K
+  assert.equal(matchPreset(100, presets), 100);
+  assert.equal(matchPreset(20, presets), null);
+  assert.equal(matchPreset(NaN, presets), null);
 });
 
 test('splits omit the partial row on a whole-number distance', () => {
@@ -130,6 +168,8 @@ test('negative split zero is identical to even pacing', () => {
 test('splits reject a nonsensical split bias', () => {
   const pace = paceFromTime(parseClock('3:30:00'), 42.2);
   assert.deepEqual(splits(pace, 42.2, { negativeSplit: 1 }), []);
+  // Past 50% the straight-line pace would go negative at one end.
+  assert.deepEqual(splits(pace, 42.2, { negativeSplit: 0.7 }), []);
   assert.deepEqual(splits(pace, 42.2, { negativeSplit: NaN }), []);
 });
 

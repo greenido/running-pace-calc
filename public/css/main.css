@@ -600,6 +600,19 @@ input[type=range]::-moz-range-thumb {
   font-variant-numeric: tabular-nums;
 }
 
+/* "8:01 /Mi" broken across two lines reads as two numbers. */
+.splits td {
+  white-space: nowrap;
+}
+
+/* Four columns on a 375px phone need the padding back. */
+@media (max-width: 420px) {
+  .splits th,
+  .splits td {
+    padding-inline: 4px;
+  }
+}
+
 .data-table {
   margin-bottom: 1.4em;
   width: 100%;
@@ -628,7 +641,11 @@ input[type=range]::-moz-range-thumb {
 #raceDistance,
 #raceTime,
 #predictUnit,
-#splitStrategy {
+#splitStrategy,
+#timeEntry,
+#carbsPerHour,
+#gramsPerGel,
+#conditionsForm input {
   background: #fff;
   border: 1px solid var(--border-strong);
   border-radius: 8px;
@@ -654,6 +671,78 @@ input[type=range]::-moz-range-thumb {
   font-size: 0.9rem;
   margin: 4px 0 10px;
   max-width: 60ch;
+}
+
+/* Typed time
+***********************************/
+.time-entry {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 4px 0 10px;
+}
+
+#timeEntry {
+  font-variant-numeric: tabular-nums;
+  width: 9em;
+}
+
+#timeEntry[aria-invalid='true'] {
+  border-color: #ff8a8a;
+  outline: 2px solid #ff8a8a;
+}
+
+#timeEntryError {
+  color: #ffd0d0;
+  flex-basis: 100%;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Fuel and conditions
+***********************************/
+.fuel {
+  border: 0;
+  padding: 0;
+}
+
+.fuel legend {
+  font-weight: 600;
+  padding: 0;
+  width: 100%;
+}
+
+.fuel label {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}
+
+#carbsPerHour,
+#gramsPerGel {
+  width: 5em;
+}
+
+.fuel .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+#conditionsForm {
+  margin-bottom: 8px;
+}
+
+#conditionsResult {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  margin: 4px 0 12px;
+}
+
+/* A prediction far past the raced distance is a guess; say so visually. */
+.data-table tr.is-stretch td {
+  color: var(--text-muted);
+  font-style: italic;
 }
 
 #clampWarning {
@@ -802,6 +891,7 @@ input[type='range']:focus-visible,
   .button-row,
   .results-row,
   .hint,
+  #conditionsPanel,
   #panel-predict {
     display: none !important;
   }
@@ -832,5 +922,15 @@ input[type='range']:focus-visible,
     color: #000;
     font-weight: 700;
     padding-bottom: 6px;
+  }
+}
+
+/* Nothing here needs motion to make sense. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
   }
 }
