@@ -48,11 +48,14 @@ const STRINGS = {
     'time.seconds': 'Seconds',
     'step.dec': 'Decrease {label}',
     'step.inc': 'Increase {label}',
+    'time.clamped':
+      'That time is past what the sliders reach ({hours} hours), so it has been capped. Drag a slider to set your own.',
 
     'result.time': 'Total Time',
     'result.pace': 'Pace',
     'pace.unit': 'Min/{unit}',
     'pace.per': '/{unit}',
+    'result.announce': 'Total time {time}, pace {pace}',
 
     'btn.share': 'Copy link',
     'btn.shared': 'Link copied ✓',
@@ -141,11 +144,14 @@ const STRINGS = {
     'time.seconds': 'שניות',
     'step.dec': 'הפחתת {label}',
     'step.inc': 'הוספת {label}',
+    'time.clamped':
+      'הזמן חורג מהטווח של המחוונים ({hours} שעות), ולכן הוגבל. הזיזו מחוון כדי לקבוע ערך משלכם.',
 
     'result.time': 'זמן כולל',
     'result.pace': 'קצב',
     'pace.unit': 'דק׳/{unit}',
     'pace.per': 'דק׳/{unit}',
+    'result.announce': 'זמן כולל {time}, קצב {pace}',
 
     'btn.share': 'העתקת קישור',
     'btn.shared': 'הקישור הועתק ✓',

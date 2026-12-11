@@ -656,6 +656,24 @@ input[type=range]::-moz-range-thumb {
   max-width: 60ch;
 }
 
+#clampWarning {
+  color: #ffd0d0;
+  font-weight: 700;
+}
+
+/* Present for screen readers, invisible on screen. */
+.visually-hidden {
+  border: 0;
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
 #predictError {
   color: #ffd0d0;
   font-weight: 700;

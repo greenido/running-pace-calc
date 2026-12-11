@@ -13,6 +13,8 @@ import {
   paceFromTime,
   timeFromPace,
   splits,
+  convertPace,
+  toSliderParts,
 } from './pace.js';
 
 import {
@@ -38,6 +40,15 @@ import {
 const el = (id) => document.getElementById(id);
 
 let lastMode = null;
+let lastUnit = null;
+
+// The hours slider's ceiling. 72h covers 100-mile cutoffs and most 200 km
+// races; anything longer is pinned here and flagged rather than shown wrong.
+const MAX_HOURS = 72;
+
+// Set when a computed time had to be pinned to the top of the sliders, and
+// cleared as soon as the runner moves a slider themselves.
+let clamped = false;
 
 // Once someone picks a unit (or a shared link carries one), switching
 // language must not override it. Until then Hebrew means kilometres.
@@ -109,7 +120,11 @@ function onFormChange(event) {
     el('dist-custom').checked = true;
   }
   if (event.target.name === 'unit') unitChosen = true;
+  if (event.target.classList.contains('slider')) clamped = false;
   render();
+  // A slider fires `input` on every pixel of a drag; `change` fires once on
+  // release. Only the latter is worth reading out to a screen reader.
+  if (event.type === 'change') announce();
 }
 
 //
@@ -125,6 +140,7 @@ function onStepClick(event) {
   if (clamped === Number(slider.value)) return;
   slider.value = clamped;
   slider.dispatchEvent(new Event('input', { bubbles: true }));
+  slider.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 //
@@ -182,6 +198,15 @@ function render() {
   if (lastMode && mode !== lastMode) carryOver(lastMode, mode);
   lastMode = mode;
 
+  // In pace mode the sliders hold a pace, which means something different in
+  // the other unit: 8:00/mi is not 8:00/km. Convert so the speed stays put.
+  // (In time mode the sliders hold the finish time, which no unit changes.)
+  const currentUnit = getUnit();
+  if (lastUnit && currentUnit !== lastUnit && mode === 'pace') {
+    convertPaceSliders(lastUnit, currentUnit);
+  }
+  lastUnit = currentUnit;
+
   syncDistanceOptions();
 
   const distance = getDistance();
@@ -214,8 +239,22 @@ function render() {
   el('timeCard').classList.toggle('is-result', mode === 'pace');
   el('paceCard').classList.toggle('is-result', mode === 'time');
 
+  el('clampWarning').hidden = !clamped;
+  el('clampWarning').textContent = t('time.clamped', { hours: MAX_HOURS });
+
   renderSplits(paceSeconds, distance, unit);
   writeUrl(mode, totalSeconds, paceSeconds);
+}
+
+//
+// The result values are deliberately not live regions — they change on every
+// pixel of a slider drag. This one is updated only when an input settles.
+//
+function announce() {
+  el('resultAnnouncer').textContent = t('result.announce', {
+    time: el('TimeValue').textContent,
+    pace: el('PaceValue').textContent,
+  });
 }
 
 // The unit is set smaller than the number so "10:59 Min/Mi" still fits half a
@@ -404,22 +443,41 @@ function carryOver(from, to) {
         Number(el('secondSlide').value),
       distance,
     );
-    if (pace !== null) setSliders(0, Math.round(pace));
+    if (pace !== null) setPaceSliders(pace);
     return;
   }
 
   const total = timeFromPace(Number(el('minuteSlide').value) * 60 + Number(el('secondSlide').value), distance);
-  if (total !== null) setSliders(Math.floor(total / 3600), Math.round(total % 3600));
+  if (total !== null) setSliders(total);
+}
+
+function convertPaceSliders(from, to) {
+  const pace = Number(el('minuteSlide').value) * 60 + Number(el('secondSlide').value);
+  const converted = convertPace(pace, from, to);
+  if (converted !== null) setPaceSliders(converted);
 }
 
 //
-// Sliders top out at 24h / 59m / 59s, so a 100 mile shuffle has to clamp.
+// Sliders top out at MAX_HOURS / 59m / 59s. A time past that is pinned to the
+// top and `clamped` is raised so render() can say so.
 //
-function setSliders(hours, remainderSeconds) {
-  const clampedHours = Math.min(hours, 24);
-  el('hourSlide').value = clampedHours;
-  el('minuteSlide').value = Math.min(Math.floor(remainderSeconds / 60), 59);
-  el('secondSlide').value = Math.min(remainderSeconds % 60, 59);
+function setSliders(totalSeconds) {
+  const parts = toSliderParts(totalSeconds, MAX_HOURS);
+  if (!parts) return;
+  el('hourSlide').value = parts.hours;
+  el('minuteSlide').value = parts.minutes;
+  el('secondSlide').value = parts.seconds;
+  clamped = parts.clamped;
+}
+
+// A pace has no hours slider, so anything at or past 60:00 per unit pins.
+function setPaceSliders(paceSeconds) {
+  const parts = toSliderParts(paceSeconds, 0);
+  if (!parts) return;
+  el('hourSlide').value = 0;
+  el('minuteSlide').value = parts.minutes;
+  el('secondSlide').value = parts.seconds;
+  clamped = parts.clamped;
 }
 
 //
@@ -455,7 +513,8 @@ function restoreFromUrl(params) {
 
   const seconds = parseClock(params.get('t') ?? '');
   if (seconds !== null) {
-    setSliders(Math.floor(seconds / 3600), seconds % 3600);
+    if (params.get('mode') === 'pace') setPaceSliders(seconds);
+    else setSliders(seconds);
   }
 }
 
